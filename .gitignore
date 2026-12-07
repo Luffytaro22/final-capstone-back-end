@@ -35,3 +35,5 @@
 # Node / Composer build output
 /node_modules
 /build
+.prisma-composer/
+.alchemy/
