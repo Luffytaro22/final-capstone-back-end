@@ -1,0 +1,84 @@
+// use prisma-8
+
+model User {
+  id                 Int       @id @default(autoincrement())
+  username           String    @default("")
+  email              String    @default("") @unique
+  encryptedPassword  String    @default("") @map("encrypted_password")
+  resetPasswordToken String?   @unique @map("reset_password_token")
+  resetPasswordSentAt DateTime? @map("reset_password_sent_at")
+  rememberCreatedAt  DateTime? @map("remember_created_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @onCreate(now()) @onUpdate(now()) @map("updated_at")
+  jti                String    @unique
+
+  reservations Reservation[]
+  places       Place[]
+
+  @@map("users")
+}
+
+model City {
+  id        Int      @id @default(autoincrement())
+  name      String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  places Place[]
+
+  @@map("cities")
+}
+
+model Place {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  cityId      Int      @map("city_id")
+  name        String?
+  imageUrl    String?  @map("image_url")
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  user         User         @relation(fields: [userId], references: [id])
+  city         City         @relation(fields: [cityId], references: [id])
+  details      Detail[]
+  reservations Reservation[]
+
+  @@index([cityId])
+  @@index([userId])
+  @@map("places")
+}
+
+model Detail {
+  id           Int      @id @default(autoincrement())
+  placeId      Int      @map("place_id")
+  placeType    String?  @map("place_type")
+  bedrooms     Int?
+  beds         Int?
+  bathrooms    Int?
+  propertyType String?  @map("property_type")
+  price        Int?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  place Place @relation(fields: [placeId], references: [id])
+
+  @@index([placeId])
+  @@map("details")
+}
+
+model Reservation {
+  id           Int      @id @default(autoincrement())
+  userId       Int      @map("user_id")
+  placeId      Int      @map("place_id")
+  scheduleDate Date?    @map("schedule_date")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @onCreate(now()) @onUpdate(now()) @map("updated_at")
+
+  user  User  @relation(fields: [userId], references: [id])
+  place Place @relation(fields: [placeId], references: [id])
+
+  @@index([placeId])
+  @@index([userId])
+  @@map("reservations")
+}
